@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>4M Islamic Radio</title>
 <style>
@@ -73,9 +74,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 <div class="dev-credits">Mohamed Hosny Mohamed Abd ElRazik _ 01116770088</div>
 </div>
 </div>
-<audio id="radioAudio" preload="none"></audio>
+<audio id="radioAudio" preload="none" playsinline></audio>
 <script>
-const h="http://",s1="stream.",b1="backup.",r1="radiojar",r2=".com/",q1="qurango",q2=".net/radio/";
+const h="https://",s1="stream.",b1="backup.",r1="radiojar",r2=".com/",q1="qurango",q2=".net/radio/";
 const stations=[
 {name:"إذاعة القرآن الكريم - القاهرة",freq:"558 kHz",pos:"8%",url:h+s1+r1+r2+"8s5u5tpdtwzuv"},
 {name:"إذاعة القرآن الكريم - مكة المكرمة",freq:"680 kHz",pos:"24%",url:h+s1+r1+r2+"4wqre23fytzuv"},
@@ -88,15 +89,15 @@ const audio=document.getElementById("radioAudio"),stationsListEl=document.getEle
 for(let i=0;i<31;i++){const t=document.createElement("div");t.className="tick";scaleTicks.appendChild(t)}
 function renderStations(){stationsListEl.innerHTML="";stations.forEach((s,i)=>{const d=document.createElement("div");d.className="station-item"+(i===currentIndex?" active":"");d.innerHTML=`<span class="station-name">${s.name}</span><span class="station-freq">${s.freq}</span>`;d.onclick=()=>selectStation(i);stationsListEl.appendChild(d)})}
 function selectStation(i){currentIndex=i;const s=stations[currentIndex];currentStationNameEl.textContent=s.name;tunerNeedleEl.style.left=s.pos;renderStations();playRadio()}
-let audioCtx,sourceNode,dryGain,echoGain,revGain,audioInit=false;
+let audioCtx,sourceNode,dryGain,echoGain,revGain,audioInit=false,fxSupported=true;
 function buildProImpulse(ctx){const rate=ctx.sampleRate,len=Math.floor(rate*2.2),imp=ctx.createBuffer(2,len,rate);for(let c=0;c<2;c++){const ch=imp.getChannelData(c);let last=0;for(let i=0;i<len;i++){const t=i/rate;if(t<0.035){ch[i]=0;continue}const env=Math.min(1,(t-0.035)/0.08)*Math.exp(-3.2*(t-0.035));const w=Math.random()*2-1;last=0.82*last+0.18*w;ch[i]=last*env}}return imp}
-function initAudioFX(){if(audioInit)return;try{const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();sourceNode=audioCtx.createMediaElementSource(audio);dryGain=audioCtx.createGain();dryGain.gain.value=1;sourceNode.connect(dryGain);dryGain.connect(audioCtx.destination);const eDelay=audioCtx.createDelay(2.0);eDelay.delayTime.value=0.42;const eFb=audioCtx.createGain();eFb.gain.value=0.32;const eTone=audioCtx.createBiquadFilter();eTone.type="lowpass";eTone.frequency.value=2600;echoGain=audioCtx.createGain();echoGain.gain.value=0;sourceNode.connect(eDelay);eDelay.connect(eTone);eTone.connect(eFb);eFb.connect(eDelay);eTone.connect(echoGain);echoGain.connect(audioCtx.destination);const conv=audioCtx.createConvolver();conv.buffer=buildProImpulse(audioCtx);const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=180;const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;revGain=audioCtx.createGain();revGain.gain.value=0;sourceNode.connect(hp);hp.connect(conv);conv.connect(lp);lp.connect(revGain);revGain.connect(audioCtx.destination);audioInit=true}catch(e){}}
-function updateMix(){if(!audioCtx)return;const now=audioCtx.currentTime;const dryLevel=(isEchoOn||isRevOn)?0.85:1.0;dryGain.gain.setTargetAtTime(dryLevel,now,0.05);echoGain.gain.setTargetAtTime(isEchoOn?0.34:0,now,0.05);revGain.gain.setTargetAtTime(isRevOn?0.55:0,now,0.05)}
-function playRadio(){const s=stations[currentIndex];if(isEchoOn||isRevOn){audio.crossOrigin="anonymous"}else{audio.removeAttribute("crossorigin")}audio.src=s.url;statusText.textContent="جاري الاتصال بالبث المباشر...";audio.play().then(()=>{isPlaying=true;updatePlayUI();statusText.textContent="يبث الآن (يستمر عند قفل الشاشة)";if(audioInit)updateMix();if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"4M Islamic Radio",album:s.freq});navigator.mediaSession.setActionHandler("play",playRadio);navigator.mediaSession.setActionHandler("pause",stopRadio)}}).catch(()=>{if(audio.hasAttribute("crossorigin")){audio.removeAttribute("crossorigin");audio.src=s.url;audio.play().then(()=>{isPlaying=true;updatePlayUI();statusText.textContent="يبث الآن (يستمر عند قفل الشاشة)"})}else{statusText.textContent="تأكد من الإنترنت واضغط تشغيل مرة أخرى";isPlaying=false;updatePlayUI()}})}
-function stopRadio(){audio.pause();audio.src="";isPlaying=false;updatePlayUI();statusText.textContent="تم إيقاف البث"}
+function initAudioFX(){if(audioInit||!fxSupported)return;try{const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();sourceNode=audioCtx.createMediaElementSource(audio);dryGain=audioCtx.createGain();dryGain.gain.value=1;sourceNode.connect(dryGain);dryGain.connect(audioCtx.destination);const eDelay=audioCtx.createDelay(2.0);eDelay.delayTime.value=0.42;const eFb=audioCtx.createGain();eFb.gain.value=0.32;const eTone=audioCtx.createBiquadFilter();eTone.type="lowpass";eTone.frequency.value=2600;echoGain=audioCtx.createGain();echoGain.gain.value=0;sourceNode.connect(eDelay);eDelay.connect(eTone);eTone.connect(eFb);eFb.connect(eDelay);eTone.connect(echoGain);echoGain.connect(audioCtx.destination);const conv=audioCtx.createConvolver();conv.buffer=buildProImpulse(audioCtx);const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=180;const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;revGain=audioCtx.createGain();revGain.gain.value=0;sourceNode.connect(hp);hp.connect(conv);conv.connect(lp);lp.connect(revGain);revGain.connect(audioCtx.destination);audioInit=true}catch(e){fxSupported=false}}
+function updateMix(){if(!audioCtx||!audioInit)return;const now=audioCtx.currentTime;const dryLevel=(isEchoOn||isRevOn)?0.85:1.0;dryGain.gain.setTargetAtTime(dryLevel,now,0.05);echoGain.gain.setTargetAtTime(isEchoOn?0.34:0,now,0.05);revGain.gain.setTargetAtTime(isRevOn?0.55:0,now,0.05)}
+function playRadio(){const s=stations[currentIndex];audio.removeAttribute("crossorigin");audio.src=s.url;audio.load();statusText.textContent="جاري الاتصال بالبث المباشر...";audio.play().then(()=>{isPlaying=true;updatePlayUI();statusText.textContent="يبث الآن (يستمر عند قفل الشاشة)";if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"4M Islamic Radio",album:s.freq});navigator.mediaSession.setActionHandler("play",playRadio);navigator.mediaSession.setActionHandler("pause",stopRadio)}}).catch(()=>{statusText.textContent="تأكد من الإنترنت واضغط تشغيل مرة أخرى";isPlaying=false;updatePlayUI()})}
+function stopRadio(){audio.pause();audio.removeAttribute("src");audio.load();isPlaying=false;updatePlayUI();statusText.textContent="تم إيقاف البث"}
 function togglePlay(){isPlaying?stopRadio():playRadio()}
 function updatePlayUI(){if(isPlaying){playStopBtn.classList.add("playing");playIcon.className="stop-square";logo4m.classList.add("playing")}else{playStopBtn.classList.remove("playing");playIcon.className="play-triangle";logo4m.classList.remove("playing")}}
-function applyFX(){if(!isPlaying)return;if(!audioInit){const t=audio.src;audio.crossOrigin="anonymous";audio.src="";audio.src=t;audio.play().then(()=>{initAudioFX();updateMix()}).catch(()=>{audio.removeAttribute("crossorigin");audio.src=t;audio.play()})}else{if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();updateMix()}}
+function applyFX(){if(!isPlaying||!fxSupported)return;if(!audioInit){const t=audio.src;audio.crossOrigin="anonymous";audio.src=t;audio.load();audio.play().then(()=>{initAudioFX();updateMix()}).catch(()=>{fxSupported=false;audio.removeAttribute("crossorigin");audio.src=t;audio.load();audio.play()})}else{if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();updateMix()}}
 function toggleEcho(){isEchoOn=!isEchoOn;document.getElementById("echBtn").classList.toggle("active-fx",isEchoOn);applyFX()}
 function toggleReverb(){isRevOn=!isRevOn;document.getElementById("revBtn").classList.toggle("active-fx",isRevOn);applyFX()}
 document.getElementById("volumeSlider").addEventListener("input",e=>{audio.volume=e.target.value});
