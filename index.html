@@ -12,8 +12,8 @@ body{background:#16181a;color:#fff;font-family:'Cairo',sans-serif;display:flex;j
 .header{display:flex;justify-content:space-between;align-items:center;padding:5px 4px;direction:ltr}
 .band-badge{background:#101214;color:#f59e0b;border:1px solid #2a2d32;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700}
 .logo-area{display:flex;align-items:baseline;gap:6px}
-logo-4m{color:#10b981;font-size:26px;font-weight:800;text-shadow:0 0 12px rgba(16,185,129,.5);transition:.3s}
-.logo-4m.playing{color:#34d399;text-shadow:0 0 18px #10b981}
+.logo-4m{color:#374151;font-size:26px;font-weight:800;text-shadow:none;transition:.3s}
+.logo-4m.playing{color:#10b981;text-shadow:0 0 18px #10b981,0 0 30px #34d399}
 .logo-text{color:#9ca3af;font-size:13px;font-weight:700;letter-spacing:1px}
 .radio-screen{background:radial-gradient(circle at center,#0e3b2e 0%,#09241c 100%);border:1.5px solid #16654e;border-radius:18px;padding:14px 16px 18px;box-shadow:0 0 25px rgba(16,185,129,.18),inset 0 0 20px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px}
 .datetime-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.35);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:4px 10px;font-size:11.5px;color:#a7f3d0}
@@ -73,35 +73,32 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 <div class="dev-credits">Mohamed Hosny Mohamed Abd ElRazik _ 01116770088</div>
 </div>
 </div>
-<audio id="radioAudio" crossorigin="anonymous" preload="none"></audio>
-<audio id=><audio id="radioAudio" preload="none"></audio>
-/audio>
+<audio id="radioAudio" preload="none"></audio>
 <script>
-const h="https://",s1="stream.",b1="backup.",r="radiojar.com/",q="qurango.net/radio/";
+const h="https://",s1="stream.",b1="backup.",r1="radiojar",r2=".com/",q1="qurango",q2=".net/radio/";
 const stations=[
-{name:"إذاعة القرآن الكريم - القاهرة",freq:"558 kHz",pos:"8%",url:h+s1+r+"8s5u5tpdtwzuv"},
-{name:"إذاعة القرآن الكريم - مكة المكرمة",freq:"680 kHz",pos:"24%",url:h+s1+r+"4wqre23fytzuv"},
-{name:"إذاعة آيات السكينة والطمأنينة",freq:"860 kHz",pos:"44%",url:h+b1+q+"sakeenah"},
-{name:"إذاعة الشيخ عبد الباسط عبد الصمد",freq:"1050 kHz",pos:"63%",url:h+b1+q+"abdulbasit_abdulsamad_mojawwad"},
-{name:"إذاعة الشيخ محمد صديق المنشاوي",freq:"1320 kHz",pos:"82%",url:h+b1+q+"mohammed_siddiq_alminshawi_mojawwad"}
+{name:"إذاعة القرآن الكريم - القاهرة",freq:"558 kHz",pos:"8%",url:h+s1+r1+r2+"8s5u5tpdtwzuv"},
+{name:"إذاعة القرآن الكريم - مكة المكرمة",freq:"680 kHz",pos:"24%",url:h+s1+r1+r2+"4wqre23fytzuv"},
+{name:"إذاعة آيات السكينة والطمأنينة",freq:"860 kHz",pos:"44%",url:h+b1+q1+q2+"sakeenah"},
+{name:"إذاعة الشيخ عبد الباسط عبد الصمد",freq:"1050 kHz",pos:"63%",url:h+b1+q1+q2+"abdulbasit_abdulsamad_mojawwad"},
+{name:"إذاعة الشيخ محمد صديق المنشاوي",freq:"1320 kHz",pos:"82%",url:h+b1+q1+q2+"mohammed_siddiq_alminshawi_mojawwad"}
 ];
 let currentIndex=0,isPlaying=false,isEchoOn=false,isRevOn=false;
 const audio=document.getElementById("radioAudio"),stationsListEl=document.getElementById("stationsList"),currentStationNameEl=document.getElementById("currentStationName"),tunerNeedleEl=document.getElementById("tunerNeedle"),playStopBtn=document.getElementById("playStopBtn"),playIcon=document.getElementById("playIcon"),logo4m=document.getElementById("logo4m"),statusText=document.getElementById("statusText"),scaleTicks=document.getElementById("scaleTicks");
 for(let i=0;i<31;i++){const t=document.createElement("div");t.className="tick";scaleTicks.appendChild(t)}
 function renderStations(){stationsListEl.innerHTML="";stations.forEach((s,i)=>{const d=document.createElement("div");d.className="station-item"+(i===currentIndex?" active":"");d.innerHTML=`<span class="station-name">${s.name}</span><span class="station-freq">${s.freq}</span>`;d.onclick=()=>selectStation(i);stationsListEl.appendChild(d)})}
 function selectStation(i){currentIndex=i;const s=stations[currentIndex];currentStationNameEl.textContent=s.name;tunerNeedleEl.style.left=s.pos;renderStations();playRadio()}
-let audioCtx,sourceNode,dryGain,echoDelay,echoFeedback,echoGain,revDelay1,revDelay2,revGain,audioInit=false;
-function initAudioFX(){if(audioInit)return;try{const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();sourceNode=audioCtx.createMediaElementSource(audio);dryGain=audioCtx.createGain();dryGain.gain.value=1;sourceNode.connect(dryGain);dryGain.connect(audioCtx.destination);echoDelay=audioCtx.createDelay();echoDelay.delayTime.value=0.28;echoFeedback=audioCtx.createGain();echoFeedback.gain.value=0.35;echoGain=audioCtx.createGain();echoGain.gain.value=0;sourceNode.connect(echoDelay);echoDelay.connect(echoFeedback);echoFeedback.connect(echoDelay);echoDelay.connect(echoGain);echoGain.connect(audioCtx.destination);revDelay1=audioCtx.createDelay();revDelay1.delayTime.value=0.06;revDelay2=audioCtx.createDelay();revDelay2.delayTime.value=0.11;const rf=audioCtx.createGain();rf.gain.value=0.45;revGain=audioCtx.createGain();revGain.gain.value=0;sourceNode.connect(revDelay1);revDelay1.connect(revDelay2);revDelay2.connect(rf);rf.connect(revDelay1);revDelay2.connect(revGain);revGain.connect(audioCtx.destination);audioInit=true}catch(e){}}
+let audioCtx,sourceNode,dryGain,echoGain,revGain,audioInit=false;
+function initAudioFX(){if(audioInit)return;try{const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();sourceNode=audioCtx.createMediaElementSource(audio);dryGain=audioCtx.createGain();dryGain.gain.value=1;sourceNode.connect(dryGain);dryGain.connect(audioCtx.destination);const e1=audioCtx.createDelay(2.0);e1.delayTime.value=0.55;const e2=audioCtx.createDelay(2.0);e2.delayTime.value=1.10;const e2Gain=audioCtx.createGain();e2Gain.gain.value=0.45;echoGain=audioCtx.createGain();echoGain.gain.value=0;sourceNode.connect(e1);e1.connect(echoGain);e1.connect(e2);e2.connect(e2Gain);e2Gain.connect(echoGain);echoGain.connect(audioCtx.destination);const d1=audioCtx.createDelay(),d2=audioCtx.createDelay(),d3=audioCtx.createDelay();d1.delayTime.value=0.035;d2.delayTime.value=0.075;d3.delayTime.value=0.125;const rf=audioCtx.createGain();rf.gain.value=0.50;const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1500;revGain=audioCtx.createGain();revGain.gain.value=0;sourceNode.connect(d1);d1.connect(d2);d2.connect(d3);d3.connect(lp);lp.connect(rf);rf.connect(d1);d3.connect(revGain);revGain.connect(audioCtx.destination);audioInit=true}catch(e){}}
 function playRadio(){const s=stations[currentIndex];audio.src=s.url;statusText.textContent="جاري الاتصال بالبث المباشر...";audio.play().then(()=>{isPlaying=true;updatePlayUI();statusText.textContent="يبث الآن (يستمر عند قفل الشاشة)";if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"4M Islamic Radio",album:s.freq});navigator.mediaSession.setActionHandler("play",playRadio);navigator.mediaSession.setActionHandler("pause",stopRadio)}}).catch(()=>{statusText.textContent="تأكد من الإنترنت واضغط تشغيل مرة أخرى";isPlaying=false;updatePlayUI()})}
 function stopRadio(){audio.pause();audio.src="";isPlaying=false;updatePlayUI();statusText.textContent="تم إيقاف البث"}
 function togglePlay(){isPlaying?stopRadio():playRadio()}
 function updatePlayUI(){if(isPlaying){playStopBtn.classList.add("playing");playIcon.className="stop-square";logo4m.classList.add("playing")}else{playStopBtn.classList.remove("playing");playIcon.className="play-triangle";logo4m.classList.remove("playing")}}
-function toggleEcho(){initAudioFX();if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();isEchoOn=!isEchoOn;document.getElementById("echBtn").classList.toggle("active-fx",isEchoOn);if(echoGain)echoGain.gain.setTargetAtTime(isEchoOn?0.25:0,audioCtx.currentTime,0.05)}
-function toggleReverb(){initAudioFX();if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();isRevOn=!isRevOn;document.getElementById("revBtn").classList.toggle("active-fx",isRevOn);if(revGain)revGain.gain.setTargetAtTime(isRevOn?0.35:0,audioCtx.currentTime,0.05)}
+function toggleEcho(){if(!isPlaying)return;if(!audioInit){audio.crossOrigin="anonymous";const t=audio.src;audio.src="";audio.src=t;audio.play();initAudioFX()}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();isEchoOn=!isEchoOn;document.getElementById("echBtn").classList.toggle("active-fx",isEchoOn);if(echoGain)echoGain.gain.setTargetAtTime(isEchoOn?0.42:0,audioCtx.currentTime,0.05)}
+function toggleReverb(){if(!isPlaying)return;if(!audioInit){audio.crossOrigin="anonymous";const t=audio.src;audio.src="";audio.src=t;audio.play();initAudioFX()}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();isRevOn=!isRevOn;document.getElementById("revBtn").classList.toggle("active-fx",isRevOn);if(revGain)revGain.gain.setTargetAtTime(isRevOn?0.32:0,audioCtx.currentTime,0.05)}
 document.getElementById("volumeSlider").addEventListener("input",e=>{audio.volume=e.target.value});
 function updateDateTime(){const n=new Date();document.getElementById("dayDateDisplay").textContent=n.toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});let h=n.getHours();const m=String(n.getMinutes()).padStart(2,"0"),s=String(n.getSeconds()).padStart(2,"0"),ap=h>=12?"PM":"AM";h=h%12||12;document.getElementById("clockDisplay").textContent=`${String(h).padStart(2,"0")}:${m}:${s} ${ap}`}
 setInterval(updateDateTime,1000);updateDateTime();renderStations();
 </script>
 </body>
 </html>
-
